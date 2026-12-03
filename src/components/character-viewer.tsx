@@ -143,6 +143,7 @@ export function CharacterViewer({ src, name, anims, rim = "#19e6ff", poster }: P
             }
           });
           renderer.dispose();
+          renderer.forceContextLoss();
           canvas.remove();
         };
       } catch {
