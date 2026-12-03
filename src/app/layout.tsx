@@ -22,7 +22,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="fr" className={`${bungee.variable} ${archivo.variable} ${mono.variable} ${marker.variable}`} suppressHydrationWarning>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: calmScript }} />
+        {/* type différent côté client : le script a déjà tourné au chargement, et React ne râle pas. */}
+        <script type={typeof window === "undefined" ? "text/javascript" : "text/plain"} suppressHydrationWarning dangerouslySetInnerHTML={{ __html: calmScript }} />
       </head>
       <body>{children}</body>
     </html>
