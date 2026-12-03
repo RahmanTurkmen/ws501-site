@@ -1,0 +1,39 @@
+.game { border-radius: 20px; overflow: hidden; background: var(--panel); user-select: none; }
+.world { --scroll: 0px; position: relative; height: 460px; overflow: hidden; background: #15102b url("/img/jeu/banniere.webp") center / cover; }
+.world::before { content: ""; position: absolute; inset: 0; backdrop-filter: blur(8px) brightness(.55); }
+.dawn { position: absolute; inset: 0; background: linear-gradient(rgb(255 186 130 / .75), rgb(255 120 140 / .35) 60%, transparent); }
+.floor { position: absolute; inset: auto 0 0; height: 74px; background: repeating-linear-gradient(105deg, #3a2740 0 78px, #2d1f35 78px 82px) var(--scroll) 0; border-top: 3px solid var(--lamp); }
+.hero { position: absolute; left: 12%; bottom: 34px; width: 240px; height: 300px; transition: translate .4s cubic-bezier(.3, .7, .4, 1); }
+.hero[data-move="jump"] { translate: 0 -120px; }
+.hero :global(.viewer-stage) { aspect-ratio: auto; height: 300px; }
+.hero :global(canvas) { pointer-events: none; }
+.obstacle { position: absolute; left: 110%; }
+.obstacle[data-kind="jump"] { bottom: 70px; width: 54px; height: 54px; border-radius: 8px; background: var(--led); box-shadow: inset 0 0 0 7px rgb(255 255 255 / .22); }
+.obstacle[data-kind="slide"] { bottom: 190px; width: 150px; height: 28px; border-radius: 4px; background: repeating-linear-gradient(90deg, #6b4a12 0 2px, var(--lamp) 2px 14px); }
+.world[data-hit="true"] .hero, .world[data-over="true"] .hero { animation: shake .18s linear infinite; }
+@keyframes shake { 50% { transform: translateX(7px) rotate(2deg); } }
+.hud { position: absolute; inset: 16px 20px auto; display: flex; justify-content: space-between; font-size: 15px; }
+.hud b { font: 400 26px var(--f-title), sans-serif; }
+.overlay { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 12px; padding: 20px; text-align: center; background: rgb(13 11 22 / .62); }
+.overlay strong { font: 400 clamp(22px, 3.4vw, 36px) / 1.15 var(--f-title), sans-serif; }
+.overlay p { color: var(--text); max-width: 44ch; }
+.overlay button { border: 0; border-radius: 8px; padding: 14px 44px; background: var(--lamp); color: #1d1408; font: 700 18px var(--f-text), sans-serif; cursor: pointer; }
+.pad { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 24px; padding: 18px 20px; }
+.crank { display: grid; justify-items: center; gap: 6px; width: 150px; padding: 8px; border: 1px dashed var(--rule); border-radius: 14px; cursor: ns-resize; touch-action: none; font-size: 12px; text-align: center; color: var(--soft); }
+.crank i { width: 56px; height: 56px; border-radius: 50%; border: 6px solid var(--lamp); background: linear-gradient(90deg, transparent 43%, var(--lamp) 43% 57%, transparent 57%); }
+.gauge > div { height: 16px; border-radius: 99px; background: var(--bg); overflow: hidden; }
+.gauge span { display: block; height: 100%; background: #6fd08c; }
+.gauge[data-level="low"] span { background: #ef5a5a; }
+.gauge[data-level="over"] span { background: var(--led); }
+.gauge p { margin-top: 6px; font-size: 14px; }
+.keys { display: flex; gap: 8px; }
+.keys button { width: 86px; height: 86px; border-radius: 50%; border: 2px solid var(--led); background: var(--bg); color: var(--text); font: 700 13px var(--f-text), sans-serif; cursor: pointer; touch-action: manipulation; }
+.keys button:active { background: var(--led); }
+.keys button:disabled { opacity: .4; cursor: default; }
+.note { padding: 0 20px 16px; font-size: 13px; color: var(--soft); }
+@media (max-width: 700px) {
+  .world { height: 400px; }
+  .hero { left: -8%; }
+  .pad { grid-template-columns: 1fr; justify-items: center; }
+  .gauge { width: 100%; order: -1; }
+}

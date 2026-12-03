@@ -14,15 +14,25 @@ type Props = {
   rim?: string;
   /** Image affichée avant le chargement ou si WebGL n'est pas disponible. */
   poster?: string;
+  /** Animation imposée de l’extérieur (mini-jeu). */
+  clip?: string;
+  /** Vitesse de l’animation, lue à chaque image. */
+  speed?: React.RefObject<number>;
+  /** Vue de profil fixe, sans rotation. */
+  side?: boolean;
 };
 
 /** Perso 3D : chargé uniquement quand il approche de l'écran, rotation au doigt ou à la souris. */
-export function CharacterViewer({ src, name, anims, rim = "#19e6ff", poster }: Props) {
+export function CharacterViewer({ src, name, anims, rim = "#19e6ff", poster, clip, speed, side }: Props) {
   const host = useRef<HTMLDivElement>(null);
   const play = useRef<(clip: string) => void>(() => {});
   const [state, setState] = useState<"idle" | "loading" | "ready" | "failed">("idle");
   const first = anims[0]?.clip;
   const [active, setActive] = useState(first);
+
+  useEffect(() => {
+    if (clip && state === "ready") play.current(clip);
+  }, [clip, state]);
 
   useEffect(() => {
     const el = host.current;
@@ -83,6 +93,7 @@ export function CharacterViewer({ src, name, anims, rim = "#19e6ff", poster }: P
         const pivot = new THREE.Group();
         pivot.add(model);
         scene.add(pivot);
+        if (side) pivot.rotation.y = -Math.PI / 2;
 
         // Cadrage : le perso doit tenir en hauteur ET en largeur (la carte est en portrait), même en tournant.
         const half = Math.tan((camera.fov * Math.PI) / 360);
@@ -99,7 +110,8 @@ export function CharacterViewer({ src, name, anims, rim = "#19e6ff", poster }: P
         controls.minPolarAngle = Math.PI * 0.3;
         controls.maxPolarAngle = Math.PI * 0.62;
         const calm = isCalm();
-        controls.autoRotate = !calm;
+        controls.autoRotate = !calm && !side;
+        controls.enableRotate = !side;
         controls.autoRotateSpeed = 2.2;
 
         const resize = () => {
@@ -123,7 +135,7 @@ export function CharacterViewer({ src, name, anims, rim = "#19e6ff", poster }: P
           timer.update();
           const dt = timer.getDelta();
           if (!visible || document.hidden) return;
-          mixer.update(isCalm() ? 0 : dt);
+          mixer.update(isCalm() && !side ? 0 : dt * (speed?.current ?? 1));
           controls.update();
           renderer.render(scene, camera);
         };
@@ -156,7 +168,7 @@ export function CharacterViewer({ src, name, anims, rim = "#19e6ff", poster }: P
     }, { rootMargin: "200px" });
     io.observe(el);
     return () => { io.disconnect(); stop(); };
-  }, [src, name, rim, first]);
+  }, [src, name, rim, first, speed, side]);
 
   return (
     <div className={`viewer${src ? "" : " viewer-static"}`}>
